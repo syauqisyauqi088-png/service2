@@ -1,0 +1,419 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Wrench, 
+  MapPin, 
+  Settings, 
+  Calendar, 
+  ClipboardList, 
+  ShieldCheck, 
+  Clock, 
+  ChevronRight, 
+  CreditCard,
+  History,
+  Info
+} from 'lucide-react';
+
+const App = () => {
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState({
+    nama: '',
+    telepon: '',
+    modelMotor: '',
+    nomorRangka: '',
+    tahun: '',
+    daerah: '',
+    kerusakan: [],
+    catatan: '',
+    tanggal: '',
+    waktu: ''
+  });
+
+  const [bookingRef, setBookingRef] = useState(null);
+
+  // Data Mocking
+  const modelKawasaki = [
+    "Ninja ZX-25R", "Ninja 250", "Ninja ZX-4RR", "Ninja ZX-6R", "Ninja ZX-10R",
+    "W175", "W800", "Z125 PRO", "Z250", "Z900", "Z H2",
+    "KLX 150", "KLX 230", "KLX 250", "D-Tracker 150", "Versys-X 250", "Versys 650"
+  ];
+
+  const daftarDaerah = [
+    "Jakarta Selatan", "Jakarta Pusat", "Tangerang Selatan", "Bekasi", "Depok", "Bogor", "Bandung", "Surabaya", "Semarang", "Yogyakarta"
+  ];
+
+  const daftarKomponen = [
+    { id: 'oli', nama: 'Ganti Oli Mesin', harga: 150000 },
+    { id: 'rem', nama: 'Kampas Rem Depan/Belakang', harga: 250000 },
+    { id: 'rantai', nama: 'Penyetelan/Pelumasan Rantai', harga: 50000 },
+    { id: 'filter', nama: 'Filter Udara', harga: 120000 },
+    { id: 'busi', nama: 'Busi (Spark Plug)', harga: 85000 },
+    { id: 'cvt', nama: 'Pembersihan Injeksi/Throttle Body', harga: 175000 },
+    { id: 'pendingin', nama: 'Air Radiator (Coolant)', harga: 65000 },
+    { id: 'ban', nama: 'Cek Tekanan & Kondisi Ban', harga: 0 }
+  ];
+
+  const handleCheckboxChange = (komponen) => {
+    setFormData(prev => {
+      const isSelected = prev.kerusakan.find(k => k.id === komponen.id);
+      if (isSelected) {
+        return { ...prev, kerusakan: prev.kerusakan.filter(k => k.id !== komponen.id) };
+      } else {
+        return { ...prev, kerusakan: [...prev.kerusakan, komponen] };
+      }
+    });
+  };
+
+  const totalEstimasi = formData.kerusakan.reduce((sum, item) => sum + item.harga, 0) + 100000; // 100k biaya jasa standar
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const ref = 'KWK-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    setBookingRef(ref);
+    setStep(4);
+  };
+
+  const KawasakiLogo = () => (
+    <div className="flex items-center gap-2 mb-6">
+      <div className="bg-lime-500 p-2 rounded-lg">
+        <Settings className="text-black w-8 h-8" />
+      </div>
+      <div>
+        <h1 className="text-2xl font-black tracking-tighter text-white">KAWASAKI</h1>
+        <p className="text-[10px] text-lime-400 font-bold tracking-[0.2em] -mt-1">SERVICE CENTER</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 font-sans p-4 md:p-8">
+      <div className="max-w-4xl mx-auto">
+        
+        {/* Header */}
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10">
+          <KawasakiLogo />
+          
+          <div className="flex gap-2">
+            {[1, 2, 3].map((i) => (
+              <div 
+                key={i}
+                className={`h-1 w-12 rounded-full transition-all duration-300 ${step >= i ? 'bg-lime-500' : 'bg-neutral-800'}`}
+              />
+            ))}
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden shadow-2xl">
+          
+          {step === 1 && (
+            <div className="p-6 md:p-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <ClipboardList className="text-lime-500" /> Informasi Kendaraan
+              </h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-neutral-400 mb-2">Pilih Model Motor</label>
+                  <select 
+                    className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-lime-500 outline-none"
+                    value={formData.modelMotor}
+                    onChange={(e) => setFormData({...formData, modelMotor: e.target.value})}
+                  >
+                    <option value="">-- Pilih Model --</option>
+                    {modelKawasaki.map(m => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-neutral-400 mb-2">Tahun Pembuatan</label>
+                  <input 
+                    type="number" 
+                    placeholder="Contoh: 2022"
+                    className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-lime-500 outline-none"
+                    value={formData.tahun}
+                    onChange={(e) => setFormData({...formData, tahun: e.target.value})}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-neutral-400 mb-2">Nomor Rangka (VIN)</label>
+                  <input 
+                    type="text" 
+                    placeholder="Masukan nomor rangka"
+                    className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-lime-500 outline-none"
+                    value={formData.nomorRangka}
+                    onChange={(e) => setFormData({...formData, nomorRangka: e.target.value.toUpperCase()})}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-neutral-400 mb-2">Lokasi Dealer / Daerah</label>
+                  <select 
+                    className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-lime-500 outline-none"
+                    value={formData.daerah}
+                    onChange={(e) => setFormData({...formData, daerah: e.target.value})}
+                  >
+                    <option value="">-- Pilih Daerah --</option>
+                    {daftarDaerah.map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-10 flex justify-end">
+                <button 
+                  disabled={!formData.modelMotor || !formData.daerah || !formData.tahun}
+                  onClick={() => setStep(2)}
+                  className="bg-lime-500 hover:bg-lime-400 disabled:opacity-50 disabled:hover:bg-lime-500 text-black font-bold py-3 px-8 rounded-full flex items-center gap-2 transition-all transform hover:scale-105 active:scale-95"
+                >
+                  Lanjut ke Kerusakan <ChevronRight size={20} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="p-6 md:p-10 animate-in fade-in slide-in-from-right-4 duration-500">
+              <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
+                <Wrench className="text-lime-500" /> Pilih Komponen / Keluhan
+              </h2>
+              <p className="text-neutral-400 mb-8">Pilih bagian yang ingin diperiksa atau diganti untuk estimasi biaya.</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {daftarKomponen.map((item) => (
+                  <label 
+                    key={item.id}
+                    className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      formData.kerusakan.find(k => k.id === item.id) 
+                        ? 'border-lime-500 bg-lime-500/10' 
+                        : 'border-neutral-800 bg-neutral-800/50 hover:border-neutral-700'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        className="w-5 h-5 accent-lime-500"
+                        checked={formData.kerusakan.some(k => k.id === item.id)}
+                        onChange={() => handleCheckboxChange(item)}
+                      />
+                      <span className="font-medium">{item.nama}</span>
+                    </div>
+                    <span className="text-lime-400 font-mono text-sm">
+                      {item.harga > 0 ? `Rp ${item.harga.toLocaleString()}` : 'Gratis'}
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="mt-8">
+                <label className="block text-sm font-medium text-neutral-400 mb-2">Keluhan Lain (Opsional)</label>
+                <textarea 
+                  className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-lime-500 outline-none"
+                  rows="3"
+                  placeholder="Ceritakan detail kendala motor Anda..."
+                  value={formData.catatan}
+                  onChange={(e) => setFormData({...formData, catatan: e.target.value})}
+                ></textarea>
+              </div>
+
+              <div className="mt-10 flex justify-between items-center">
+                <button 
+                  onClick={() => setStep(1)}
+                  className="text-neutral-400 hover:text-white font-medium flex items-center gap-2"
+                >
+                  Kembali
+                </button>
+                <button 
+                  onClick={() => setStep(3)}
+                  className="bg-lime-500 hover:bg-lime-400 text-black font-bold py-3 px-8 rounded-full flex items-center gap-2 transition-all transform hover:scale-105"
+                >
+                  Lihat Estimasi & Jadwal <ChevronRight size={20} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="p-6 md:p-10 animate-in fade-in zoom-in duration-500">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                
+                {/* Bagian Kiri: Ringkasan & Jadwal */}
+                <div>
+                  <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                    <Calendar className="text-lime-500" /> Jadwal & Data Diri
+                  </h2>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-400 mb-2">Nama Lengkap</label>
+                      <input 
+                        type="text" 
+                        required
+                        className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white outline-none focus:ring-2 focus:ring-lime-500"
+                        value={formData.nama}
+                        onChange={(e) => setFormData({...formData, nama: e.target.value})}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-400 mb-2">Nomor WhatsApp</label>
+                      <input 
+                        type="tel" 
+                        placeholder="0812..."
+                        className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white outline-none focus:ring-2 focus:ring-lime-500"
+                        value={formData.telepon}
+                        onChange={(e) => setFormData({...formData, telepon: e.target.value})}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-neutral-400 mb-2">Pilih Tanggal</label>
+                        <input 
+                          type="date" 
+                          className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white outline-none focus:ring-2 focus:ring-lime-500"
+                          value={formData.tanggal}
+                          onChange={(e) => setFormData({...formData, tanggal: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-neutral-400 mb-2">Pilih Jam</label>
+                        <select 
+                          className="w-full bg-neutral-800 border border-neutral-700 rounded-lg p-3 text-white outline-none focus:ring-2 focus:ring-lime-500"
+                          value={formData.waktu}
+                          onChange={(e) => setFormData({...formData, waktu: e.target.value})}
+                        >
+                          <option value="">-- Jam --</option>
+                          <option>09:00</option>
+                          <option>10:00</option>
+                          <option>11:00</option>
+                          <option>13:00</option>
+                          <option>14:00</option>
+                          <option>15:00</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bagian Kanan: Invoice/Estimasi */}
+                <div className="bg-neutral-800/50 rounded-2xl p-6 border border-neutral-700 flex flex-col h-full">
+                  <div className="flex justify-between items-start mb-6">
+                    <h3 className="font-bold text-lg text-lime-500 uppercase tracking-widest">Estimasi Biaya</h3>
+                    <Info className="text-neutral-500" size={18} />
+                  </div>
+                  
+                  <div className="flex-grow space-y-3 mb-6">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-neutral-400">Jasa Service Ringan</span>
+                      <span>Rp 100.000</span>
+                    </div>
+                    {formData.kerusakan.map(k => (
+                      <div key={k.id} className="flex justify-between text-sm">
+                        <span className="text-neutral-400">{k.nama}</span>
+                        <span>Rp {k.harga.toLocaleString()}</span>
+                      </div>
+                    ))}
+                    <div className="pt-3 border-t border-neutral-700 flex justify-between font-bold text-lg mt-4">
+                      <span>Total Estimasi</span>
+                      <span className="text-lime-500">Rp {totalEstimasi.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  <p className="text-[10px] text-neutral-500 mb-6 italic">
+                    *Harga di atas adalah estimasi awal. Biaya final akan ditentukan mekanik setelah pengecekan fisik di bengkel.
+                  </p>
+
+                  <button 
+                    onClick={handleSubmit}
+                    disabled={!formData.nama || !formData.telepon || !formData.tanggal || !formData.waktu}
+                    className="w-full bg-lime-500 hover:bg-lime-400 disabled:opacity-50 text-black font-black py-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-lime-500/20"
+                  >
+                    <ShieldCheck size={20} /> KONFIRMASI BOOKING
+                  </button>
+                </div>
+
+              </div>
+
+              <button 
+                onClick={() => setStep(2)}
+                className="mt-8 text-neutral-400 hover:text-white font-medium flex items-center gap-2"
+              >
+                Kembali
+              </button>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="p-10 text-center animate-in fade-in zoom-in-95 duration-700">
+              <div className="w-20 h-20 bg-lime-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-lime-500/40">
+                <ShieldCheck size={40} className="text-black" />
+              </div>
+              <h2 className="text-3xl font-black mb-2 italic">SUCCESS!</h2>
+              <p className="text-neutral-400 mb-8 max-w-md mx-auto">
+                Antrian Anda telah berhasil didaftarkan. Silakan tunjukkan kode booking ini saat tiba di bengkel.
+              </p>
+
+              <div className="bg-neutral-800 border-2 border-dashed border-neutral-700 p-6 rounded-2xl inline-block mb-10">
+                <p className="text-xs text-neutral-500 mb-1 uppercase tracking-widest font-bold">KODE BOOKING</p>
+                <p className="text-4xl font-black text-lime-500 tracking-tighter">{bookingRef}</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-lg mx-auto bg-neutral-800/30 p-6 rounded-xl border border-neutral-800">
+                <div>
+                  <p className="text-[10px] text-neutral-500 uppercase font-bold">Unit</p>
+                  <p className="font-bold text-white">{formData.modelMotor} ({formData.tahun})</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-neutral-500 uppercase font-bold">Lokasi</p>
+                  <p className="font-bold text-white">{formData.daerah}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-neutral-500 uppercase font-bold">Waktu</p>
+                  <p className="font-bold text-white">{formData.tanggal}, {formData.waktu} WIB</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-neutral-500 uppercase font-bold">Pelanggan</p>
+                  <p className="font-bold text-white">{formData.nama}</p>
+                </div>
+              </div>
+
+              <button 
+                onClick={() => window.location.reload()}
+                className="mt-10 text-lime-500 hover:text-lime-400 font-bold border border-lime-500/30 px-6 py-2 rounded-full hover:bg-lime-500/10 transition-all"
+              >
+                Buat Antrian Baru
+              </button>
+            </div>
+          )}
+
+        </div>
+
+        {/* Footer Info */}
+        <footer className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 opacity-60">
+          <div className="flex items-center gap-4 border-l-2 border-lime-500 pl-4">
+            <Clock size={32} className="text-lime-500" />
+            <div>
+              <p className="font-bold text-sm">Cepat & Tepat</p>
+              <p className="text-xs text-neutral-400">Pengerjaan sesuai jadwal antrian digital.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 border-l-2 border-lime-500 pl-4">
+            <History size={32} className="text-lime-500" />
+            <div>
+              <p className="font-bold text-sm">Suku Cadang Asli</p>
+              <p className="text-xs text-neutral-400">Garansi 100% Genuine Kawasaki Parts.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 border-l-2 border-lime-500 pl-4">
+            <CreditCard size={32} className="text-lime-500" />
+            <div>
+              <p className="font-bold text-sm">Transparansi Biaya</p>
+              <p className="text-xs text-neutral-400">Estimasi jelas sebelum pengerjaan.</p>
+            </div>
+          </div>
+        </footer>
+
+      </div>
+    </div>
+  );
+};
+
+export default App;
